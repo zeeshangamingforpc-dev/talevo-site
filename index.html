@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talevo</title>
+<meta name="theme-color" content="#0b0a12">
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 30%,#2a1830,#0b0a12 70%);color:#f6f4fb;
+    font:600 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:24px}
+  .box{max-width:420px}
+  .mark{width:64px;height:64px;margin:0 auto 18px;border-radius:16px;background:#ff4d5e;display:grid;place-items:center;box-shadow:0 18px 40px -12px #ff4d5e}
+  .mark i{display:block;width:30px;height:12px;border-radius:4px;background:#ffc857;box-shadow:-18px 4px 0 -2px #fff,18px 4px 0 -2px #fff}
+  h1{font-size:30px;margin:0 0 8px;letter-spacing:-.01em}
+  p{color:#aba7bd;margin:0}
+  .dots::after{content:"";animation:d 1.2s steps(4) infinite}
+  @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="mark"><i></i></div>
+  <h1 id="t">Opening Talevo</h1>
+  <p id="m"><span class="dots">Finding the studio</span></p>
+</div>
+<script>
+// The only line to change: your DuckDNS name (without .duckdns.org)
+const NAME = "talevo";
+
+const host = NAME + ".duckdns.org";
+const ask = [
+  "https://dns.google/resolve?type=TXT&name=" + host,
+  "https://cloudflare-dns.com/dns-query?type=TXT&name=" + host,
+];
+async function txt() {
+  for (const u of ask) {
+    try {
+      const r = await fetch(u, { headers: { accept: "application/dns-json" }, cache: "no-store" });
+      const j = await r.json();
+      const a = (j.Answer || []).map((x) => String(x.data).replace(/"/g, "")).find((s) => s.startsWith("talevo "));
+      if (a) return a;
+    } catch (e) {}
+  }
+  return "";
+}
+(async () => {
+  const v = await txt(), parts = v.split(" ");
+  const url = parts[1] || "";
+  if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) {
+    location.replace(url);
+    return;
+  }
+  document.getElementById("t").textContent = "Talevo is resting";
+  document.getElementById("m").textContent = "The studio is closed right now. Please try again a little later.";
+})();
+</script>
+</body>
+</html>
